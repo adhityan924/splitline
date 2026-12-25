@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Splitline · Qualifying telemetry</title>
+  <meta name="description" content="Compare two historical Formula One qualifying laps, corner by corner.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" as="font" type="font/woff2" href="assets/geist.woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./"><img width="37" height="28" src="assets/mark.svg" alt="">Splitline</a>
+    <nav aria-label="Workspace">
+      <button id="compare" aria-current="page">Lap comparison</button>
+      <button id="results">Session results</button>
+    </nav>
+    <div class="actions">
+      <button id="notes" aria-label="Data notes"><i data-icon="info"></i><span>Data notes</span></button>
+      <button id="export" disabled aria-label="Export CSV"><i data-icon="download"></i><span>Export CSV</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="event">
+    <div class="eventChoice">
+      <button id="event" aria-label="Select Grand Prix" aria-expanded="false" aria-controls="events">
+        <span id="flag" aria-hidden="true"></span><span id="eventName">Qualifying</span><i data-icon="down"></i>
+      </button>
+      <div class="menu" id="events" hidden></div>
+    </div>
+    <div class="meta"><span id="circuit"></span><span id="season">2024</span><span>Qualifying · Q3</span></div>
+  </div>
+  <div id="status" role="status"><span>Loading session…</span><button id="retry" hidden>Retry</button></div>
+  <div id="workspace" hidden>
+    <section id="pair" aria-label="Selected drivers">
+      <div class="entry"><button class="driver" id="driver0" aria-expanded="false" aria-controls="menu0"></button><div id="menu0" class="menu" hidden></div></div>
+      <button id="swap" aria-label="Swap drivers" title="Swap drivers"><i data-icon="swap"></i></button>
+      <div class="entry"><button class="driver" id="driver1" aria-expanded="false" aria-controls="menu1"></button><div id="menu1" class="menu" hidden></div></div>
+    </section>
+    <div id="analysis">
+      <section class="card mapPanel" aria-labelledby="mapTitle">
+        <div class="mapHead">
+          <h2 id="mapTitle">Circuit map</h2>
+          <button id="mapMode" aria-label="Change track coloring" title="Change track coloring" aria-expanded="false"><span>Speed advantage</span><i data-icon="down"></i></button>
+          <div class="menu" id="modes" hidden></div>
+        </div>
+        <div id="track"><svg id="circuitSvg" role="img" aria-label="Circuit diagram. Move the lap distance slider to change position."></svg></div>
+        <div id="sectorTable"></div>
+      </section>
+      <section class="card telemetry" aria-label="Driver telemetry">
+        <div class="tools">
+          <div id="channels" role="group" aria-label="Telemetry channel"></div>
+          <div id="legend"></div>
+        </div>
+        <div id="plots">
+          <div id="readings" class="plotHead"></div>
+          <div id="primary" class="graph"></div>
+          <div id="deltaHeading" class="plotHead"><h2>Time delta <small>(s)</small></h2><span id="lead"></span></div>
+          <div id="secondary" class="graph"></div>
+        </div>
+      </section>
+    </div>
+    <section class="card transport" aria-label="Lap replay">
+      <div id="transportButtons">
+        <button id="restart" title="Start of lap" aria-label="Start of lap"><i data-icon="start"></i></button>
+        <button id="play" title="Play" aria-label="Play"><i data-icon="play"></i></button>
+        <button id="finish" title="End of lap" aria-label="End of lap"><i data-icon="end"></i></button>
+        <div class="rateBox">
+          <button id="rate" aria-expanded="false" title="Playback speed"><span>1×</span><i data-icon="down"></i></button>
+          <div class="menu" id="rates" hidden></div>
+        </div>
+      </div>
+      <div class="scrub"><div id="rail"></div><input id="distance" type="range" min="0" max="10000" step="1" aria-label="Lap distance"></div>
+      <div class="progress"><b id="metres"></b><span id="total"></span></div>
+    </section>
+    <div class="foot"><span id="hint">Drag the circuit or charts to explore the lap.</span><span>Historical data by <a href="https://openf1.org/docs/" target="_blank" rel="noopener">OpenF1</a></span></div>
+  </div>
+  <section id="ranking" class="card" hidden>
+    <div class="resultsTitle"><div><h2>Qualifying results</h2><p id="coverage"></p></div><button id="back">Back to comparison</button></div>
+    <div id="table"></div>
+  </section>
+  <dialog id="about">
+    <form method="dialog"><button aria-label="Close data notes"><i data-icon="close"></i></button></form>
+    <h2>Reading the telemetry</h2>
+    <p id="aboutEvent"></p>
+    <h3>One position, two laps</h3>
+    <p>The cursor compares both cars at the same estimated distance. Play follows the first driver’s clock. Press Space to play or pause. Use the arrow keys on the distance slider for fine adjustments.</p>
+    <h3>What was measured?</h3>
+    <p>Lap and sector times come from OpenF1. Integrating speed gives an estimated distance. We align the sector boundaries and interpolate between samples. A gap inside a sector is an estimate. Brake shows whether the pedal was pressed.</p>
+    <p>Time delta subtracts the first car’s elapsed time from the second car’s. Positive means the first car is ahead. Negative means the second car is ahead.</p>
+    <p id="quality"></p>
+    <h3>How to read the map</h3>
+    <p>Speed advantage colours the circuit by the faster car at each point. Sector winner uses the lower recorded time in each sector. The map is a schematic from sampled positions. Missing readings stay blank.</p>
+    <p id="source"></p>
+    <small>Independent analysis of historical data. Unaffiliated with Formula One or the teams.</small>
+  </dialog>
+</main>
+<noscript>Enable JavaScript to compare laps.</noscript>
+</body>
+</html>
